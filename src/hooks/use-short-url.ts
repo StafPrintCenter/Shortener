@@ -13,11 +13,14 @@ interface UseShortUrlResult {
 /**
  * Fournit un lien court pour une URL longue
  */
-export function useShortUrl(longUrl: string, category?: ShortlinkCategory): UseShortUrlResult {
+export function useShortUrl(longUrl: string, turnstileToken: string | null, category?: ShortlinkCategory): UseShortUrlResult {
   const query = useQuery({
     queryKey: ["shortlink", "create", longUrl, category],
-    queryFn: () => createShortlink(longUrl, category),
-    enabled: !!longUrl,
+    queryFn: () => {
+      if (!turnstileToken) throw new Error("Turnstile token is required.");
+      return createShortlink(longUrl, turnstileToken, category);
+    },
+    enabled: !!longUrl && !!turnstileToken,
     staleTime: 1000 * 60 * 30,
     retry: false,
   });
