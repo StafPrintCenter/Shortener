@@ -1,4 +1,5 @@
 import { resolveApiUrl } from "@/lib/api/resolve-url";
+import { parseApiError } from "@/lib/api/error";
 import type { APIReport, ReportableType, ReportReason } from "@/data/reports";
 
 type ReportResponse = { data: APIReport };
@@ -22,8 +23,9 @@ export async function createReport(params: CreateReportParams): Promise<APIRepor
   const url = resolveApiUrl(`/api/public/reports`);
   const response = await fetch(url, { method: "POST", body: formData });
   if (!response.ok) {
-    throw new Error("Erreur lors de l'envoi du signalement");
+    throw await parseApiError(response, `Erreur lors de l'envoi du signalement`);
   }
+
   const json: ReportResponse = await response.json();
   return json.data;
 }
