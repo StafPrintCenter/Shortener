@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { SpcDeskLogo } from "@/components/site";
-import { ThemeToggle } from "./";
+import { ThemeToggle } from ".";
 
 interface PageHeaderProps {
   children?: React.ReactNode;
