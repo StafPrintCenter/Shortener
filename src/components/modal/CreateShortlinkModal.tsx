@@ -6,6 +6,7 @@ import { createShortlink } from "@/stores/useShortlinksStore";
 import { getShortlinkCategoryLabel, SHORTLINK_CATEGORIES, type ShortlinkCategory, type APIShortlink } from "@/data/shortlinks";
 import { isAllowedFrontendUrl, stripProtocol } from "@/lib/domain";
 import { SITE_LINK } from "@/data/site";
+import { TurnstileField } from "@/components/site";
 
 interface CreateShortlinkModalProps {
   isOpen: boolean;
@@ -20,6 +21,8 @@ export function CreateShortlinkModal({ isOpen, onClose, defaultLongUrl = "" }: C
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<APIShortlink | null>(null);
   const [copied, setCopied] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
   useEffect(() => {
     if (isOpen && defaultLongUrl) {
@@ -33,6 +36,8 @@ export function CreateShortlinkModal({ isOpen, onClose, defaultLongUrl = "" }: C
     setError(null);
     setResult(null);
     setCopied(false);
+    setTurnstileToken(null);
+    setTurnstileResetSignal((current) => current + 1);
   };
 
   const handleClose = () => {
@@ -59,15 +64,21 @@ export function CreateShortlinkModal({ isOpen, onClose, defaultLongUrl = "" }: C
       setError("Seuls les liens vers les domaines autorisés de l'écosystème peuvent être raccourcis ici.");
       return;
     }
+    if (!turnstileToken) {
+      setError("Veuillez valider la vérification anti-robot.");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      const created = await createShortlink(trimmed, category);
+      const created = await createShortlink(trimmed, turnstileToken, category);
       setResult(created);
     } catch {
       setError("Erreur lors de la création du lien court. Réessayez.");
     } finally {
       setIsSubmitting(false);
+      setTurnstileToken(null);
+      setTurnstileResetSignal((current) => current + 1);
     }
   };
 
@@ -141,11 +152,17 @@ export function CreateShortlinkModal({ isOpen, onClose, defaultLongUrl = "" }: C
               </select>
             </label>
 
+            <TurnstileField
+              action="shortlink_create"
+              onTokenChange={setTurnstileToken}
+              resetSignal={turnstileResetSignal}
+            />
+
             {error && <p className="text-xs text-destructive">{error}</p>}
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !turnstileToken}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <Link2 size={16} />}
