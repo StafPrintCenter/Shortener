@@ -1,6 +1,6 @@
-export { PageFooter } from "./PageFooter";
-export { PageHeader } from "./PageHeader";
-export { ThemeToggle } from "./ThemeToggle";
-export { SpcMobLogo, SpcDeskLogo } from "./SpcLogo";
+export { PageFooter } from "./Footer";
+export { PageHeader } from "./Header";
 export { ShortShell } from "./ShortShell";
+export { SpcMobLogo, SpcDeskLogo } from "./SpcLogo";
+export { ThemeToggle } from "./ThemeToggle";
 export { TurnstileField } from "./TurnstileField";
